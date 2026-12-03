@@ -1,0 +1,69 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      SAR_DATA_ROOT: /app/data
+      SAR_INFERENCE_API_URL: http://api:8080
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./artifacts:/app/artifacts:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  api:
+    build:
+      context: .
+      dockerfile: crates/api/Dockerfile
+    environment:
+      API_ADDR: 0.0.0.0:8080
+      MODEL_CONTRACT_PATH: ${MODEL_CONTRACT_PATH:-}
+      MODEL_CONTRACT_PATHS: ${MODEL_CONTRACT_PATHS:-}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./artifacts/models:/app/artifacts/models:ro
+    healthcheck:
+      test:
+        ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
+      interval: 20s
+      timeout: 3s
+      retries: 5
+
+  mlflow:
+    build:
+      context: .
+      dockerfile: ml/Dockerfile.mlflow
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  mlflow-data:
