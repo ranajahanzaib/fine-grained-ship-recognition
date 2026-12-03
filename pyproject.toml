@@ -1,0 +1,39 @@
+[project]
+name = "sar-vessel-platform"
+version = "0.1.0"
+description = "Reproducible ingestion and analysis tools for SAR vessel research"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Rana Jahanzaib", email = "work@withrana.com" }]
+requires-python = ">=3.11"
+dependencies = ["polars", "pyarrow", "tifffile", "numpy", "typer", "rich", "pillow", "fastexcel"]
+
+[project.urls]
+Repository = "https://github.com/ranajahanzaib/fine-grained-ship-recognition"
+Documentation = "https://github.com/ranajahanzaib/fine-grained-ship-recognition/tree/main/docs"
+Issues = "https://github.com/ranajahanzaib/fine-grained-ship-recognition/issues"
+
+[project.scripts]
+sar-platform = "sar_platform.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest"]
+ml = [
+    "torch",
+    "timm",
+    "scikit-learn",
+    "scipy",
+    "mlflow",
+    "onnx",
+    "onnxscript",
+    "onnxruntime",
+    "umap-learn>=0.6.0",
+]
+tracking = ["mlflow"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["ml/sar_platform"]
