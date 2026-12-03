@@ -41,7 +41,6 @@ test-results/
 /data/splits/*.json
 /data/splits/*.parquet
 /data/taxonomy/*.json
-/docs/screenshots/
 /artifacts/**
 !/artifacts/**/.gitkeep
 /mlflow.db*

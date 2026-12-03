@@ -2,15 +2,30 @@
 
 SAR Vessel Intelligence is a research platform for fine-grained vessel recognition from Gaofen-3 synthetic aperture radar imagery. It combines local dataset ingestion, SAR preprocessing, leakage-aware evaluation, flat and hierarchical model training, open-set analysis, experiment tracking, ONNX export, Rust inference, and a Next.js research interface.
 
-The repository contains software and deterministic test fixtures. It does not contain FUSAR-Ship imagery, trained weights, experiment predictions, or measured benchmark results. No empirical research conclusion is claimed.
+![SAR Vessel Intelligence Research Overview](docs/screenshots/overview.png)
+
+The repository contains software, deterministic test fixtures, and interface screenshots. It does not contain the source dataset archive, original TIFF files, trained weights, or experiment prediction artifacts. No empirical benchmark result is claimed.
 
 ## Showcase
 
-The research interface includes live Rust ONNX inference, synchronized SAR sample inspection, feature-space exploration, taxonomy views, and acquisition-condition analysis. These views read locally imported data and recorded artifacts; this repository does not distribute screenshots containing dataset imagery or empirical outputs.
+| Live Rust ONNX Inference & Attribution | Dual-Pane SAR Sample Inspector |
+| --- | --- |
+| ![Recognition Laboratory](docs/screenshots/recognition.png) | ![SAR Sample Inspector](docs/screenshots/sample-inspector.png) |
+| _Closed-set ONNX inference via `sar-platform-api` with calibrated class probabilities and integrated-gradients attribution._ | _Synchronized source-TIFF display stretch and normalized-intensity model input with Viridis colormap, windowing, and metadata._ |
+
+| Feature-Space Atlas (PCA) | Vessel Taxonomy & Acquisition Conditions |
+| --- | --- |
+| ![Feature-Space Atlas](docs/screenshots/feature-space.png) | ![Vessel Taxonomy](docs/screenshots/taxonomy.png) |
+| _Train-fit PCA projection of learned encoder embeddings across vessel categories and split partitions._ | _Observed FUSAR-Ship category/subcategory treemap and support inventory._ |
+
+![Acquisition-Condition Observatory](docs/screenshots/conditions.png)
+_Held-out accuracy and group-bootstrap 95% confidence intervals across observed acquisition conditions (polarization mode)._
+
+The screenshots show the research interface with locally acquired dataset examples and recorded artifacts. Their inclusion documents the software and does not grant rights to the underlying dataset; see [License and data](#license-and-data).
 
 ## License and data
 
-The repository's software and original documentation are licensed under the [MIT License](LICENSE); see [NOTICE](NOTICE) for scope. This license does not grant rights to FUSAR-Ship or any other imported dataset. Obtain FUSAR-Ship from the [Fudan EMW Lab resource page](https://emwlab.fudan.edu.cn/resources/list.htm), review its access and redistribution terms, and cite Hou et al. (2020), DOI [10.1007/s11432-019-2772-5](https://doi.org/10.1007/s11432-019-2772-5). Read the [dataset guide](docs/dataset.md) before importing or sharing source data and derivatives.
+The repository's software and original documentation are licensed under the [MIT License](LICENSE); see [NOTICE](NOTICE) for scope. The screenshots include rendered examples from the FUSAR-Ship data, whose rights are separate from this repository's software license. Obtain FUSAR-Ship from the [Fudan EMW Lab resource page](https://emwlab.fudan.edu.cn/resources/list.htm), review its access and redistribution terms, and cite Hou et al. (2020), DOI [10.1007/s11432-019-2772-5](https://doi.org/10.1007/s11432-019-2772-5). Read the [dataset guide](docs/dataset.md) before importing or sharing source data and derivatives.
 
 ## Requirements
 
