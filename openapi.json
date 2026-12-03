@@ -1,0 +1,442 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SAR Vessel Intelligence API",
+    "version": "1.0.0",
+    "description": "Local inference for versioned, parity-checked ONNX models. Input pixels are preprocessed normalized intensity; this service does not decode TIFFs or preprocess SAR imagery."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080"
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Service health and model availability.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/current": {
+      "get": {
+        "operationId": "getCurrentModel",
+        "responses": {
+          "200": {
+            "description": "Configured model metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/inference": {
+      "post": {
+        "operationId": "runInference",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InferenceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Flat or taxonomy-constrained prediction.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prediction"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/inference/batch": {
+      "post": {
+        "operationId": "runBatchInference",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInferenceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Predictions in the same order as the input images.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchPrediction"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "operationId": "listModels",
+        "responses": {
+          "200": {
+            "description": "Configured model metadata in default-selection order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModelInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "contract_version",
+          "model_available"
+        ],
+        "properties": {
+          "status": {
+            "const": "ok"
+          },
+          "service": {
+            "const": "sar-vessel-api"
+          },
+          "contract_version": {
+            "type": "string"
+          },
+          "model_available": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ModelInfo": {
+        "type": "object",
+        "required": [
+          "task",
+          "contract_version",
+          "input_shape",
+          "supported_classes"
+        ],
+        "properties": {
+          "model_id": {
+            "type": ["string", "null"]
+          },
+          "model_version": {
+            "type": ["string", "null"]
+          },
+          "task": {
+            "type": "string"
+          },
+          "contract_version": {
+            "type": "string"
+          },
+          "input_shape": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "supported_classes": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "open_set_method": {
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "InferenceRequest": {
+        "type": "object",
+        "required": ["pixels"],
+        "properties": {
+          "pixels": {
+            "type": "array",
+            "description": "Row-major, single-channel normalized intensity in [0,1]; length equals side \u00d7 side from the model input shape.",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "model_id": {
+            "type": ["string", "null"],
+            "description": "Optional configured model ID; omitted or null selects the first configured model."
+          }
+        }
+      },
+      "BatchInferenceRequest": {
+        "type": "object",
+        "required": ["images"],
+        "properties": {
+          "images": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "description": "Between 1 and 16 images. Combined pixel count must not exceed 1,048,576.",
+            "items": {
+              "$ref": "#/components/schemas/InferenceRequest"
+            }
+          }
+        }
+      },
+      "BatchPrediction": {
+        "type": "object",
+        "required": ["predictions"],
+        "properties": {
+          "predictions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Prediction"
+            }
+          }
+        }
+      },
+      "ClassProbability": {
+        "type": "object",
+        "required": ["class_id", "probability"],
+        "properties": {
+          "class_id": {
+            "type": "integer"
+          },
+          "probability": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "Prediction": {
+        "type": "object",
+        "required": [
+          "class_id",
+          "probabilities",
+          "open_set_score",
+          "open_set_method",
+          "open_set_threshold",
+          "predicted_status",
+          "contract_version"
+        ],
+        "properties": {
+          "class_id": {
+            "type": "integer"
+          },
+          "probabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassProbability"
+            }
+          },
+          "open_set_score": {
+            "type": ["number", "null"]
+          },
+          "open_set_method": {
+            "type": ["string", "null"],
+            "enum": ["max_softmax", "max_logit", "entropy", "energy", null]
+          },
+          "open_set_threshold": {
+            "type": ["number", "null"]
+          },
+          "predicted_status": {
+            "type": "string",
+            "enum": [
+              "known",
+              "unknown",
+              "closed_set_prediction",
+              "hierarchical_prediction"
+            ]
+          },
+          "model_id": {
+            "type": ["string", "null"]
+          },
+          "model_version": {
+            "type": ["string", "null"]
+          },
+          "hierarchy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HierarchyPrediction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contract_version": {
+            "type": "string"
+          }
+        }
+      },
+      "NamedProbability": {
+        "type": "object",
+        "required": ["class_id", "probability"],
+        "properties": {
+          "class_id": {
+            "type": "string"
+          },
+          "probability": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "HierarchyPrediction": {
+        "type": "object",
+        "required": [
+          "object_status",
+          "category_id",
+          "category_probabilities",
+          "subcategory_id",
+          "subcategory_probability",
+          "subcategory_probabilities",
+          "min_subcategory_confidence",
+          "resolution"
+        ],
+        "properties": {
+          "object_status": {
+            "type": "string",
+            "enum": ["ship", "non_ship"]
+          },
+          "category_id": {
+            "type": "integer"
+          },
+          "category_probabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassProbability"
+            }
+          },
+          "subcategory_id": {
+            "type": ["string", "null"]
+          },
+          "subcategory_probability": {
+            "type": ["number", "null"],
+            "description": "Selected child's probability conditional on the predicted category."
+          },
+          "subcategory_probabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedProbability"
+            },
+            "description": "Globally normalized joint subtype probabilities, computed as the child's calibrated probability conditional on its parent multiplied by the category probability."
+          },
+          "min_subcategory_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "resolution": {
+            "type": "string",
+            "enum": ["category", "subcategory"]
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Malformed or out-of-range input.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "No model is configured.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The requested model ID is not configured.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}
