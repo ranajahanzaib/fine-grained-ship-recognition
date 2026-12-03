@@ -1,10 +1,16 @@
-Fixes #<issue_number_goes_here>
+## Summary
 
-> It's a good idea to open an issue first for discussion.
+Describe the change and its motivation.
 
-**Description**
-A brief summary of what this PR does and why.
+## Verification
 
-- [ ] Tests pass
-- [ ] README updated if needed
-- [ ] No breaking changes (or described below)
+- [ ] Relevant tests pass.
+- [ ] Lint and build checks pass when applicable.
+- [ ] Documentation reflects changed behavior and limitations.
+- [ ] No dataset files, credentials, private identifiers, or unlicensed artifacts are included.
+
+## Research and compatibility impact
+
+Describe changes to data assumptions, splits, evaluation, artifact formats, or API compatibility. Write “None” if not applicable.
+
+Related issue (optional):

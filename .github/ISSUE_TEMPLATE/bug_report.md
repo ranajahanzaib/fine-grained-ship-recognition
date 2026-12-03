@@ -1,26 +1,27 @@
 ---
 name: Bug report
-about: Create a report to help us improve
-title: ''
+about: Report a reproducible problem in the software
+title: ""
 labels: bug
-assignees: ''
+assignees: ""
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+## Summary
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. See error
+Describe what happened and what you expected.
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+## Reproduction
 
-**Environment**
-- OS: [e.g. macOS 26.4.1, Windows 11, Ubuntu 24.04.4]
-- Version: [e.g. 1.0.0]
+List the commands, inputs, and steps needed to reproduce the issue. Remove credentials and personal data from logs.
 
-**Additional context**
-Add any other context or screenshots here.
+## Environment
+
+- Operating system and version:
+- Python and uv versions, if relevant:
+- Node.js and pnpm versions, if relevant:
+- Rust toolchain version, if relevant:
+- Git commit or release:
+
+## Data or artifacts involved
+
+Describe the data format and relevant schema or error message. Do not upload SAR imagery, AIS/MMSI identifiers, private metadata, model weights, or artifacts that are not licensed for redistribution. Use a small synthetic fixture when an example file is required.

@@ -1,0 +1,17 @@
+# Model inference
+
+Export a trained flat or hierarchical model only after an experiment has produced `model.pt` and `metrics.json`:
+
+```sh
+uv run --group ml sar-platform export-model artifacts/models/<run-id>
+MODEL_CONTRACT_PATH=artifacts/models/<run-id>/model-contract.json \
+  cargo run -p sar-platform-api
+```
+
+Export writes `model.onnx` and `model-contract.json`. Flat contracts carry one calibrated class head and optional validation-selected max-softmax, max-logit, entropy or energy threshold (`--open-set-method`). Hierarchical contracts carry object and category heads plus separate parent-conditioned subtype heads serialized into one output tensor, parent-specific calibration temperatures, the subtype-to-category mapping, and the calibrated confidence threshold for category-only fallback. Subtype probabilities are conditional on their parent; reported joint probabilities multiply them by the predicted category probability. Both model types record the input contract, dataset/split fingerprints, checkpoint/model SHA-256 and numerical parity tolerance. Export verifies ONNX structure and compares PyTorch and ONNX Runtime CPU outputs on deterministic normalized inputs before replacing the ONNX artifact. This validates graph conversion, not scientific accuracy.
+
+The Rust API loads either contract, verifies checksum and input/output tensor names, and reports a clear unavailable state when no contract is set. For hierarchical outputs it selects a subtype only among children of the predicted category and returns category-only when the parent's calibrated conditional child confidence is below the configured threshold. See [API](api.md) for request shape and response fields. It accepts normalized intensity pixel arrays only; TIFF decode, resampling and preprocessing are not implemented in Rust. A caller must apply the same preprocessing contract before inference. Keep the service on a trusted local network until authentication and deployment request controls are added.
+
+The web recognition workspace selects samples from the public local manifest and reads their preprocessed `.npy` arrays server-side. It resizes normalized intensity values to the selected model's input side using bilinear half-pixel interpolation, then forwards the values to the configured Rust service. Configure `SAR_INFERENCE_API_URL` for that service; Compose sets it to the internal API service. When multiple contracts are configured, the workspace supports model selection and comparison across all configured models. Uploaded TIFF inference is not implemented.
+
+Selecting a card in the sample explorer opens `/samples/{sample_id}`. The detail view fetches the validated normalized-intensity `.npy` array and a separate 8-bit source-TIFF display derivative for a sample present in `samples.public.json`; the server confines both files to their data directories and caps their sizes. The source TIFF stays unchanged, and its display derivative uses an independent percentile stretch. The browser viewer provides side-by-side source and processed views with shared zoom and pan, display-only windowing, grayscale/inverse/viridis/inferno palettes, pixel coordinate and normalized-intensity inspection, a 64-bin intensity histogram, fullscreen view and PNG export. It does not infer pixel spacing, show model explanations, or claim a dataset partition when that field is absent from the public index. Changing the display window or palette does not change inference inputs.
