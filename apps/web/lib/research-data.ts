@@ -1,5 +1,6 @@
 import { readdir, readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
+import { isValidRunId } from "./reproduction-command.mjs";
 
 export type SampleRecord = {
   sample_id: string;
@@ -100,7 +101,30 @@ export type ExperimentReport = {
     open_set?: OpenSetReport | null;
   };
   partition_samples?: Record<string, number>;
-  provenance?: { split_manifest_sha256?: string };
+  provenance?: {
+    split_manifest_sha256?: string;
+    sample_manifest_sha256?: string;
+    preprocessing_configuration?: Record<string, unknown> | null;
+  };
+  split_protocol?: string;
+  split_seed?: number;
+  pretrained?: boolean;
+  training_options?: Record<string, unknown>;
+  parameter_count?: number;
+  checkpoint_bytes?: number;
+  software?: Record<string, string>;
+  device?: string;
+  cpu_threads?: number | null;
+  optimizer?: string;
+  learning_rate?: number;
+  batch_size?: number;
+  max_epochs?: number;
+  epochs_completed?: number;
+  early_stopping_patience?: number;
+  training_history?: Record<string, number | null>[];
+  tracking?: { provider?: string; run_id?: string; status?: string };
+  git_commit?: string;
+  limitations?: string[];
 };
 
 export function experimentMetric(
@@ -536,6 +560,16 @@ export async function getExperiments(): Promise<ExperimentReport[]> {
   } catch {
     return [];
   }
+}
+
+export async function getExperimentById(
+  runId: string,
+): Promise<ExperimentReport | null> {
+  if (!isValidRunId(runId)) return null;
+  const report = await readJson<ExperimentReport>(
+    path.join(researchArtifactsRoot(), runId, "metrics.json"),
+  );
+  return report && report.run_id === runId ? report : null;
 }
 
 export async function getOpenSetExperiments() {
