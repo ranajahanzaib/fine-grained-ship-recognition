@@ -1,5 +1,6 @@
 import { Empty } from "@/components/empty";
 import { experimentMetric, getExperiments } from "@/lib/research-data";
+import Link from "next/link";
 export const dynamic = "force-dynamic";
 export default async function Experiments() {
   const runs = await getExperiments();
@@ -80,7 +81,9 @@ export default async function Experiments() {
                   return (
                     <tr key={run.run_id}>
                       <td>
-                        <code>{run.run_id}</code>
+                        <Link href={`/experiments/${encodeURIComponent(run.run_id)}`}>
+                          <code>{run.run_id}</code>
+                        </Link>
                       </td>
                       <td>{run.architecture ?? "—"}</td>
                       <td>
